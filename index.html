@@ -122,3 +122,479 @@
       border: 1.5px solid rgba(148, 163, 184, 0.22);
       box-shadow: 0 4px 0 #090E1A, 0 8px 16px rgba(0, 0, 0, 0.35);
       display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .game-key:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #090E1A;
+    }
+
+    @media (max-height: 700px) {
+      .options-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 7px !important;
+      }
+      .game-key {
+        min-height: 44px;
+        padding: 7px 9px;
+        font-size: 12.5px;
+        gap: 6px;
+      }
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.15dvh, 11px);
+      margin-top: auto;
+    }
+
+    .key-hit {
+      background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
+      border-color: #34D399 !important;
+      box-shadow: 0 4px 0 #022C22, 0 0 24px rgba(16, 185, 129, 0.55) !important;
+      animation: hitBurst 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .key-hit::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 85%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-22deg);
+      animation: slashLight 0.65s ease-out forwards;
+    }
+
+    .key-miss {
+      background: linear-gradient(135deg, #881337 0%, #9F1239 100%) !important;
+      border-color: #FB7185 !important;
+      box-shadow: 0 4px 0 #4C0519 !important;
+    }
+
+    .key-dim {
+      opacity: 0.35;
+    }
+
+    @keyframes hitBurst {
+      0% { transform: scale(0.96); }
+      55% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes slashLight {
+      0% { left: -120%; }
+      100% { left: 150%; }
+    }
+
+    @keyframes popFloating {
+      0% { opacity: 1; transform: translateY(0) scale(0.85); }
+      40% { opacity: 1; transform: translateY(-22px) scale(1.15); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1); }
+    }
+
+    .floating-damage {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 16px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      z-index: 95;
+      animation: popFloating 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .boss-card {
+      border-color: rgba(245, 158, 11, 0.65) !important;
+      background: linear-gradient(160deg, #271E12 0%, #151C2C 65%) !important;
+      box-shadow: inset 0 0 28px rgba(245, 158, 11, 0.14), 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    .battle-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 35;
+    }
+    .battle-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .battle-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #131C2E;
+      border-top: 1.5px solid rgba(56, 189, 248, 0.3);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 14px 18px calc(var(--safe-bottom) + 14px) 18px;
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.65);
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 40;
+      max-height: 64dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .battle-sheet.open {
+      transform: translateY(0);
+    }
+
+    .raid-banner {
+      position: absolute;
+      top: calc(var(--safe-top) + 8px);
+      left: 12px;
+      right: 12px;
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+      border: 1.5px solid #F59E0B;
+      border-radius: 18px;
+      padding: 11px 13px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      transform: translateY(-145%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 60;
+      cursor: pointer;
+    }
+    .raid-banner.show {
+      transform: translateY(0);
+    }
+
+    .arcade-nav {
+      padding-bottom: calc(var(--safe-bottom) + 6px);
+      padding-top: 7px;
+      padding-left: 14px;
+      padding-right: 14px;
+      background: rgba(15, 23, 42, 0.94);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+    }
+  </style>
+</head>
+<body>
+  <div class="arcade-shell" id="arcade-shell">
+    <canvas id="fx-canvas"></canvas>
+
+    <div class="raid-banner" id="raid-banner" onclick="acceptRaid()">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-sm shrink-0">
+          RAID
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black text-amber-400 tracking-wider">⚡ 突襲關卡降臨</span>
+            <span class="text-[10px] text-slate-400">立即迎戰</span>
+          </div>
+          <p id="raid-banner-text" class="text-xs font-bold text-slate-100 line-clamp-1 mt-0.5"></p>
+          <span class="text-[11px] text-emerald-400 font-bold">點此秒答搶雙倍 EXP →</span>
+        </div>
+      </div>
+    </div>
+
+    <header class="arcade-header">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="rank-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black">
+            Lv.1 見習生
+          </span>
+          <span id="exam-tag" class="text-[11px] font-bold text-sky-300 bg-sky-500/15 px-2 py-0.5 rounded-md">
+            消防設備士
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="sound-btn" onclick="toggleSound()" class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-xs flex items-center justify-center">
+            🔊
+          </button>
+          <button onclick="openInstallModal()" class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-xs flex items-center justify-center">
+            📲
+          </button>
+          <button onclick="triggerRaid()" class="px-2.5 h-7 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-black flex items-center gap-1 active:scale-95 transition">
+            <span>⚡</span><span>突襲</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-2 bg-slate-900/85 border border-slate-700/70 rounded-2xl px-3 py-2 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-1 shrink-0" id="hp-hearts"></div>
+
+        <div class="flex-1 min-w-0">
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span class="text-slate-400">EXP</span>
+            <span id="exp-text" class="text-emerald-400 font-black">0 / 150</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="exp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="text-right shrink-0 pl-2 border-l border-slate-800">
+          <div id="combo-hud" class="text-xs font-black text-slate-400">0 COMBO</div>
+          <div id="score-hud" class="text-[10px] text-amber-300 font-bold">0 分</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="arcade-main">
+      <section id="view-arena" class="tab-view active">
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-2 shrink-0">
+          <div id="speed-bar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-400 transition-all duration-100" style="width: 100%"></div>
+        </div>
+
+        <div id="question-card" class="bg-slate-900/90 border border-slate-700/80 rounded-3xl p-3.5 sm:p-4 flex-1 min-h-0 flex flex-col justify-between mb-2.5 transition-colors">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="q-meta" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">
+                  114年 · 消防法規概要
+                </span>
+                <span id="boss-pill" class="hidden text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-500 text-slate-950">
+                  ⚠️ 修法魔王 · 2X EXP
+                </span>
+              </div>
+              <span id="speed-label" class="text-[11px] font-black text-emerald-400">⚡ 10.0s</span>
+            </div>
+
+            <p id="q-text" class="text-[15px] sm:text-[16.5px] font-bold text-slate-100 leading-snug"></p>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 mt-1.5 border-t border-slate-800/90 text-[11px] text-slate-400">
+            <span id="q-tags"></span>
+            <button onclick="nextQuestion()" class="text-sky-400 font-bold active:opacity-70">
+              換一關 →
+            </button>
+          </div>
+        </div>
+
+        <div id="options-box" class="options-grid shrink-0"></div>
+      </section>
+
+      <section id="view-vault" class="tab-view">
+        <div class="flex items-center justify-between mb-2 shrink-0">
+          <div>
+            <h2 class="text-base font-black text-white">⚔️ 錯題復仇室</h2>
+            <p class="text-[11px] text-slate-400">擊破錯題可恢復 HP 護盾並拿額外獎勵</p>
+          </div>
+          <button onclick="startRevengeMode()" class="px-3 py-2 rounded-xl bg-rose-500 text-white text-xs font-black active:scale-95 transition">
+            復仇開戰
+          </button>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 mb-2 shrink-0">
+          <div class="text-xs font-bold text-slate-300 mb-1.5">各科戰力熟練度</div>
+          <div id="subject-bars" class="space-y-1.5"></div>
+        </div>
+
+        <div id="vault-cards" class="scroll-area space-y-2"></div>
+      </section>
+
+      <section id="view-settings" class="tab-view">
+        <div class="scroll-area space-y-2.5">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-xs font-black text-amber-300 mb-2">🎯 切換考科戰場</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="switchExam('消防設備士')" id="btn-exam-fire" class="p-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 text-left">
+                <div class="text-xs font-black text-emerald-300">消防設備士</div>
+                <div id="count-exam-fire" class="text-[10px] text-slate-400 mt-0.5">近5年歷屆＋修法魔王</div>
+              </button>
+              <button onclick="switchExam('職安管理乙級')" id="btn-exam-safety" class="p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 text-left">
+                <div class="text-xs font-black text-slate-200">職安管理乙級</div>
+                <div id="count-exam-safety" class="text-[10px] text-slate-400 mt-0.5">技術士精選關卡</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-200">⚡ 每日突襲次數</span>
+              <span id="goal-badge" class="text-xs font-black text-emerald-400 bg-emerald-500/15 px-2.5 py-0.5 rounded-full">每天 5 題</span>
+            </div>
+            <input type="range" min="3" max="15" value="5" id="goal-slider" oninput="changeGoal(this.value)" class="w-full accent-emerald-400" />
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+              <span class="text-xs text-slate-300">零碎時段加強突襲</span>
+              <input type="checkbox" id="boost-check" checked onchange="saveGame()" class="w-4 h-4 accent-emerald-400" />
+            </div>
+          </div>
+
+          <button onclick="resetGame()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">
+            重置闖關紀錄與 HP
+          </button>
+        </div>
+      </section>
+
+      <div class="battle-backdrop" id="sheet-backdrop" onclick="closeSheet()"></div>
+      <div class="battle-sheet" id="battle-sheet">
+        <div class="w-9 h-1 bg-slate-600 rounded-full mx-auto mb-2.5 shrink-0"></div>
+        <div class="flex items-center justify-between mb-2 shrink-0">
+          <span id="sheet-result-badge" class="px-2.5 py-1 rounded-lg text-xs font-black"></span>
+          <span id="sheet-ans-text" class="text-xs font-bold text-sky-300"></span>
+        </div>
+        <div class="overflow-y-auto space-y-2 flex-1 min-h-0 text-xs leading-relaxed">
+          <p id="sheet-exp" class="bg-slate-800/90 text-slate-200 p-3 rounded-xl"></p>
+          <div id="sheet-law" class="hidden bg-amber-500/15 border border-amber-400/40 text-amber-200 p-3 rounded-xl"></div>
+        </div>
+        <button onclick="nextQuestion()" class="mt-3 w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-xs shadow-lg active:scale-98 transition shrink-0">
+          下一關 →
+        </button>
+      </div>
+    </main>
+
+    <nav class="arcade-nav">
+      <button onclick="switchTab('arena')" id="tab-arena" class="flex flex-col items-center gap-0.5 text-emerald-400 font-black">
+        <span class="text-base leading-none">⚔️</span>
+        <span class="text-[10px]">闖關戰場</span>
+      </button>
+      <button onclick="switchTab('vault')" id="tab-vault" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold relative">
+        <span class="text-base leading-none">🛡️</span>
+        <span class="text-[10px]">復仇室</span>
+        <span id="vault-dot" class="hidden absolute -top-1 -right-2 min-w-[15px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center">0</span>
+      </button>
+      <button onclick="switchTab('settings')" id="tab-settings" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold">
+        <span class="text-base leading-none">⚙️</span>
+        <span class="text-[10px]">戰術設定</span>
+      </button>
+    </nav>
+
+    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end justify-center p-4" onclick="closeInstallModal(event)">
+      <div class="bg-slate-900 border border-slate-700 w-full max-w-[440px] rounded-3xl p-5 space-y-3" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-white">📲 加入手機主畫面（全螢幕街機模式）</h3>
+          <button onclick="closeInstallModal()" class="text-slate-400 text-sm">✕</button>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          在 iPhone Safari 點底部「分享（⍐）」→「加入主畫面」，即可全螢幕遊玩並開啟鎖屏突襲通知。
+        </p>
+        <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs">
+          開始闖關
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initPWA() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="116" fill="#0F172A"/>
+        <rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#10B981" stroke-width="14"/>
+        <text x="256" y="292" font-size="185" font-weight="900" fill="#34D399" text-anchor="middle" font-family="sans-serif">上分</text>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+      document.getElementById('apple-icon-link').href = iconUrl;
+      const manifest = {
+        name: '幫你上分｜突襲闖關街機版',
+        short_name: '幫你上分',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#0F172A',
+        theme_color: '#0F172A',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
+      };
+      document.getElementById('manifest-link').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+    })();
+
+    const QUESTIONS = [
+      {
+        id: 'fire-114-law-01',
+        exam: '消防設備士',
+        year: '114年',
+        subject: '消防法規概要',
+        isBoss: true,
+        question: '依現行消防法規定，供營業使用場所違反消防安全設備設置及維護規定，經檢查不合格者，處新臺幣多少元罰鍰？',
+        options: {
+          A: '6千元以上3萬元以下',
+          B: '1萬元以上5萬元以下',
+          C: '2萬元以上30萬元以下',
+          D: '5萬元以上25萬元以下'
+        },
+        answer: 'C',
+        explanation: '依現行消防法修正規定，供營業使用場所違反消防安全設備設置及維護等規定，經檢查不合格可逕予舉發並處2萬至30萬元罰鍰。',
+        lawNote: '修法陷阱：罰鍰下限已由6千元調升至2萬元且可逕行舉發，舊考古題數字別踩雷！',
+        tags: ['修法魔王', '罰鍰2萬起']
+      },
+      {
+        id: 'fire-114-fire-08',
+        exam: '消防設備士',
+        year: '114年',
+        subject: '火災學概要',
+        isBoss: false,
+        question: '室內火災在通風受限、氧氣不足的情況下持續悶燒，若突然開啟門窗讓大量新鮮空氣湧入，最容易引發何種現象？',
+        options: {
+          A: '沸騰液面膨脹蒸汽爆炸（BLEVE）',
+          B: '爆燃（Backdraft）',
+          C: '閃燃（Flashover）',
+          D: '池火災（Pool Fire）'
+        },
+        answer: 'B',
+        explanation: '悶燒缺氧時室內累積大量熱解氣體與未燃碳粒，補入新鮮空氣達到燃燒範圍即瞬間引發爆燃（Backdraft）。',
+        lawNote: null,
+        tags: ['火災學', '爆燃現象']
+      },
+      {
+        id: 'fire-113-alarm-15',
+        exam: '消防設備士',
+        year: '113年',
+        subject: '警報與避難系統',
+        isBoss: false,
+        question: '火警自動警報設備之受信總機設置主電源與備用電源，其主要目的為何？',
+        options: {
+          A: '降低偵煙式探測器誤報率',
+          B: '確保市電中斷或電源線路受損時系統仍能持續警戒與動作',
+          C: '縮短緊急廣播延遲時間',
+          D: '提高撒水頭啟動溫度'
+        },
+        answer: 'B',
+        explanation: '火災發生時常伴隨停電或供電異常，備用電源可讓受信總機在主電源中斷時維持運作。',
+        lawNote: null,
+        tags: ['受信總機', '備用電源']
+      },
+      {
+        id: 'fire-113-water-22',
+        exam: '消防設備士',
+        year: '113年',
+        subject: '水與化學系統',
+        isBoss: false,
+        question: '自動撒水設備之密閉式撒水頭，其感熱玻璃球內填充液體並留有微小氣泡，主要作用為何？',
+        options: {
+          A: '防止管內水錘現象',
+          B: '提供液體受熱膨脹緩衝空間，避免常溫波動時提前破裂',
+          C: '加速水流霧化噴灑角度',
+          D: '顯示撒水頭是否需要換新'
+        },
+        answer: 'B',
+        explanation: '玻璃球內預留氣泡可吸收常溫受熱膨脹，達標稱動作溫度後膨脹力撐破玻璃球才放水。',
+        lawNote: null,
+        tags: ['撒水頭', '玻璃球原理']
+      },
+      {
+        id: 'fire-112-law-19',
+        exam: '消防設備士',
+        year: '112年',
+        subject: '消防法規概要',
+        isBoss: true,
+        question: '一定規模以上供公眾使用建築物之管理權人，應遴用防火管理人並製定消防防護計畫，報請何機關備查？',
+        options: {
+          A: '當地
