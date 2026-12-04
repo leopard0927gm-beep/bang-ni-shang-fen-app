@@ -276,8 +276,8 @@
     .arcade-nav {
       padding-bottom: calc(var(--safe-bottom) + 6px);
       padding-top: 7px;
-      padding-left: 14px;
-      padding-right: 14px;
+      padding-left: 10px;
+      padding-right: 10px;
       background: rgba(15, 23, 42, 0.94);
       border-top: 1px solid rgba(148, 163, 184, 0.16);
       display: flex;
@@ -393,6 +393,26 @@
         <div id="options-box" class="options-grid shrink-0"></div>
       </section>
 
+      <section id="view-review" class="tab-view">
+        <div class="flex items-center justify-between mb-2 shrink-0">
+          <div>
+            <h2 class="text-base font-black text-white">📚 完整題庫複習</h2>
+            <p id="review-summary" class="text-[11px] text-slate-400">點選任一題目即可直接跳轉作答或查看解析</p>
+          </div>
+          <button onclick="filterReview('all')" id="btn-rev-all" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-300 text-[11px] font-black">
+            全部
+          </button>
+        </div>
+
+        <div class="flex gap-1.5 mb-2 shrink-0 overflow-x-auto pb-0.5">
+          <button onclick="setReviewFilter('all')" id="rev-chip-all" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-black shrink-0">全部關卡</button>
+          <button onclick="setReviewFilter('boss')" id="rev-chip-boss" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-bold shrink-0">⚠️ 修法魔王</button>
+          <button onclick="setReviewFilter('wrong')" id="rev-chip-wrong" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-bold shrink-0">💥 復仇清單</button>
+        </div>
+
+        <div id="review-list" class="scroll-area space-y-2"></div>
+      </section>
+
       <section id="view-vault" class="tab-view">
         <div class="flex items-center justify-between mb-2 shrink-0">
           <div>
@@ -474,6 +494,10 @@
       <button onclick="switchTab('arena')" id="tab-arena" class="flex flex-col items-center gap-0.5 text-emerald-400 font-black">
         <span class="text-base leading-none">⚔️</span>
         <span class="text-[10px]">闖關戰場</span>
+      </button>
+      <button onclick="switchTab('review')" id="tab-review" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold">
+        <span class="text-base leading-none">📚</span>
+        <span class="text-[10px]">題庫總覽</span>
       </button>
       <button onclick="switchTab('vault')" id="tab-vault" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold relative">
         <span class="text-base leading-none">🛡️</span>
@@ -595,3 +619,814 @@
         explanation: '玻璃球內預留氣泡可吸收常溫受熱膨脹，達標稱動作溫度後膨脹力撐破玻璃球才放水。',
         lawNote: null,
         tags: ['撒水頭', '玻璃球原理']
+      },
+      {
+        id: 'fire-112-law-19',
+        exam: '消防設備士',
+        year: '112年',
+        subject: '消防法規概要',
+        isBoss: true,
+        question: '一定規模以上供公眾使用建築物之管理權人，應遴用防火管理人並製定消防防護計畫，報請何機關備查？',
+        options: {
+          A: '當地警察分局',
+          B: '直轄市、縣（市）主管機關（消防局）',
+          C: '內政部國土管理署',
+          D: '經濟部標準檢驗局'
+        },
+        answer: 'B',
+        explanation: '依消防法第13條規定，消防防護計畫應報請建築物所在地直轄市、縣（市）主管機關（消防局）備查。',
+        lawNote: '修法重點：防火管理制度與災害應變計畫執行不力已加重裁罰。',
+        tags: ['防火管理', '修法魔王']
+      },
+      {
+        id: 'fire-114-alarm-06',
+        exam: '消防設備士',
+        year: '114年',
+        subject: '警報與避難系統',
+        isBoss: false,
+        question: '裝置於廚房、鍋爐房等平時有煙霧或蒸氣滯留場所之火警探測器，最適宜選用下列何者？',
+        options: {
+          A: '離子式局限型探測器',
+          B: '光電式局限型探測器',
+          C: '定溫式探測器',
+          D: '光電式分離型探測器'
+        },
+        answer: 'C',
+        explanation: '廚房與鍋爐房有油煙或蒸氣，使用偵煙式易誤報，故選用定溫式探測器。',
+        lawNote: null,
+        tags: ['探測器選用', '高頻必考']
+      },
+      {
+        id: 'fire-113-law-04',
+        exam: '消防設備士',
+        year: '113年',
+        subject: '消防法規概要',
+        isBoss: true,
+        question: '依消防法規定，製造、儲存或處理六類物品達管制量以上之場所，其場所之構造、設備及安全管理應依何法規辦理？',
+        options: {
+          A: '建築技術規則',
+          B: '公共危險物品及可燃性高壓氣體製造儲存處理場所設置及安全管理辦法',
+          C: '職業安全衛生設施規則',
+          D: '爆竹煙火管理條例'
+        },
+        answer: 'B',
+        explanation: '六類物品達管制量以上場所，其設置位置、構造、設備及安全管理，由中央主管機關訂定設置及安全管理辦法規範。',
+        lawNote: '修法重點：化學品場所與搶救資訊提供義務近年已大幅強化與加重罰則。',
+        tags: ['六類物品', '修法魔王']
+      },
+      {
+        id: 'fire-113-fire-11',
+        exam: '消防設備士',
+        year: '113年',
+        subject: '火災學概要',
+        isBoss: false,
+        question: '下列何者屬於「閃燃（Flashover）」發生前室內常見的徵兆之一？',
+        options: {
+          A: '火場溫度突然降至室溫',
+          B: '天花板下方可燃性氣體層累積並開始出現間歇性火焰閃爍',
+          C: '室內完全無煙且氧氣濃度升至25%',
+          D: '建築物結構立即完全坍塌'
+        },
+        answer: 'B',
+        explanation: '閃燃前高溫煙氣與可燃氣體在天花板下聚集，輻射熱增強，常見煙層下緣出現火焰閃現，隨後整室可燃物幾乎同時起火。',
+        lawNote: null,
+        tags: ['閃燃徵兆', '火災學']
+      },
+      {
+        id: 'fire-112-water-09',
+        exam: '消防設備士',
+        year: '112年',
+        subject: '水與化學系統',
+        isBoss: false,
+        question: '二氧化碳滅火設備主要藉由下列何種方式達到滅火效果？',
+        options: {
+          A: '主要靠化學連鎖反應抑制',
+          B: '降低周圍氧氣濃度產生窒息作用並兼具冷卻效果',
+          C: '在可燃物表面形成厚重泡沫層',
+          D: '與燃燒物發生皂化反應'
+        },
+        answer: 'B',
+        explanation: '二氧化碳為惰性氣體，釋放後稀釋空氣中氧氣濃度，使燃燒因缺氧而熄滅。',
+        lawNote: null,
+        tags: ['CO2滅火', '窒息滅火']
+      },
+      {
+        id: 'fire-111-alarm-17',
+        exam: '消防設備士',
+        year: '111年',
+        subject: '警報與避難系統',
+        isBoss: false,
+        question: '避難器具中，緩降機之主要特性為何？',
+        options: {
+          A: '需由外部動力馬達捲揚升降',
+          B: '利用調速器控制下降速度，一人下降後繩索可自動回升供下一位使用',
+          C: '僅限一樓地面層使用',
+          D: '屬於固定式鋼梯的一種'
+        },
+        answer: 'B',
+        explanation: '緩降機靠內部調速器控制下降速度，且具自動卷揚功能，一端下降時另一端或滑輪組可回收繩索供連續避難。',
+        lawNote: null,
+        tags: ['緩降機', '避難器具']
+      },
+      {
+        id: 'fire-111-water-25',
+        exam: '消防設備士',
+        year: '111年',
+        subject: '水與化學系統',
+        isBoss: false,
+        question: '泡沫滅火設備中，泡沫原液與水混合形成泡沫水溶液的比例，稱為？',
+        options: {
+          A: '發泡倍率',
+          B: '混合比（發泡比例）',
+          C: '還原時間',
+          D: '瞄子射程'
+        },
+        answer: 'B',
+        explanation: '泡沫原液體積佔泡沫水溶液總體積的百分比稱為混合比；而泡沫體積與水溶液體積之比則為發泡倍率。',
+        lawNote: null,
+        tags: ['泡沫設備', '混合比']
+      },
+      {
+        id: 'fire-114-fire-19',
+        exam: '消防設備士',
+        year: '114年',
+        subject: '火災學概要',
+        isBoss: false,
+        question: '液體燃料之「閃點（Flash Point）」是指在規定條件下，液體表面產生足夠蒸氣與空氣形成可燃混合氣，遇火源能發生短暫閃火之最低溫度，下列敘述何者正確？',
+        options: {
+          A: '閃點越低，表示越不容易點燃',
+          B: '閃點通常低於其著火點（Fire Point）',
+          C: '閃點與液體壓力無關',
+          D: '固體物質才有閃點'
+        },
+        answer: 'B',
+        explanation: '閃點只需產生能「閃一下即滅」的蒸氣濃度，著火點則需蒸氣持續供應使燃燒維持至少5秒以上，故閃點通常低於著火點。',
+        lawNote: null,
+        tags: ['閃點與著火點', '危險物品']
+      },
+      {
+        id: 'safety-01',
+        exam: '職安管理乙級',
+        year: '精選關卡',
+        subject: '職業安全衛生法規',
+        isBoss: false,
+        question: '依勞工健康保護規則規定，雇主對在職勞工施行定期健康檢查，年滿65歲以上者，應多久檢查一次？',
+        options: {
+          A: '每年檢查一次',
+          B: '每二年檢查一次',
+          C: '每三年檢查一次',
+          D: '每五年檢查一次'
+        },
+        answer: 'A',
+        explanation: '年滿65歲以上每年1次；40歲以上未滿65歲每3年1次；未滿40歲每5年1次。',
+        lawNote: null,
+        tags: ['健檢週期', '職安法']
+      },
+      {
+        id: 'safety-02',
+        exam: '職安管理乙級',
+        year: '精選關卡',
+        subject: '安全衛生管理',
+        isBoss: false,
+        question: '事業單位勞工人數在多少人以上時，雇主應訂定職業安全衛生管理規章？',
+        options: {
+          A: '30人以上',
+          B: '50人以上',
+          C: '100人以上',
+          D: '300人以上'
+        },
+        answer: 'C',
+        explanation: '勞工人數在100人以上之事業單位應訂定職業安全衛生管理規章。',
+        lawNote: null,
+        tags: ['管理規章', '100人門檻']
+      },
+      {
+        id: 'safety-03',
+        exam: '職安管理乙級',
+        year: '精選關卡',
+        subject: '職業安全衛生法規',
+        isBoss: true,
+        question: '依職業安全衛生法規定，工作場所發生死亡災害或發生災害之罹難人數在多少人以上時，雇主應於8小時內通報勞動檢查機構？',
+        options: {
+          A: '1人以上',
+          B: '2人以上',
+          C: '3人以上',
+          D: '5人以上'
+        },
+        answer: 'C',
+        explanation: '發生死亡災害，或發生災害之罹難人數在3人以上，或災害之罹難人數在1人以上且需住院治療者，雇主應於8小時內通報勞動檢查機構。',
+        lawNote: '職安法第37條通報門檻為高頻考題，需與「住院治療」條件一併分辨。',
+        tags: ['災害通報', '8小時']
+      },
+      {
+        id: 'safety-04',
+        exam: '職安管理乙級',
+        year: '精選關卡',
+        subject: '安全衛生管理',
+        isBoss: false,
+        question: '在危害辨識與風險評估中，下列何者屬於「工程控制（Engineering Control）」措施？',
+        options: {
+          A: '提供勞工耳塞或防毒面具',
+          B: '設置局部排氣裝置或機器安全護罩',
+          C: '安排輪班減少暴露時數',
+          D: '張貼安全衛生標示與教育訓練'
+        },
+        answer: 'B',
+        explanation: '工程控制是透過設備或環境設計阻隔危害，如局部排氣、護罩、隔音罩；戴防護具屬個人防護具，排班與標示屬管理控制。',
+        lawNote: null,
+        tags: ['風險控制階層', '工程控制']
+      }
+    ];
+
+    const RANKS = [
+      { minExp: 0, title: 'Lv.1 見習生' },
+      { minExp: 150, title: 'Lv.2 准考戰士' },
+      { minExp: 350, title: 'Lv.3 法規獵人' },
+      { minExp: 650, title: 'Lv.4 搶分大師' },
+      { minExp: 1000, title: 'Lv.5 上榜傳說' }
+    ];
+
+    const SAVE_KEY = 'shang_fen_arcade_v1';
+
+    let game = {
+      exam: '消防設備士',
+      exp: 0,
+      score: 0,
+      hp: 3,
+      maxHp: 3,
+      combo: 0,
+      dailyGoal: 5,
+      sound: true,
+      boost: true,
+      wrongIds: ['fire-114-law-01'],
+      stats: {
+        '消防法規概要': { right: 1, total: 2 },
+        '火災學概要': { right: 1, total: 1 },
+        '警報與避難系統': { right: 1, total: 1 },
+        '水與化學系統': { right: 0, total: 1 }
+      },
+      current: null,
+      locked: false,
+      revengeMode: false,
+      seenIds: [],
+      reviewFilter: 'all'
+    };
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) game = { ...game, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function saveGame() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          exam: game.exam,
+          exp: game.exp,
+          score: game.score,
+          hp: game.hp,
+          combo: game.combo,
+          dailyGoal: game.dailyGoal,
+          sound: game.sound,
+          boost: game.boost,
+          wrongIds: game.wrongIds,
+          stats: game.stats
+        }));
+      } catch (e) {}
+    }
+
+    let actx = null;
+    function sfx(kind) {
+      if (!game.sound) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === 'suspended') actx.resume();
+        const t = actx.currentTime;
+        const seq = kind === 'win'
+          ? [587.33, 783.99, 987.77, 1174.66]
+          : kind === 'levelup'
+          ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+          : [240, 170];
+        seq.forEach((f, i) => {
+          const o = actx.createOscillator();
+          const g = actx.createGain();
+          o.type = kind === 'miss' ? 'sawtooth' : 'triangle';
+          o.frequency.setValueAtTime(f, t + i * 0.055);
+          g.gain.setValueAtTime(0.001, t + i * 0.055);
+          g.gain.exponentialRampToValueAtTime(0.11, t + i * 0.055 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.22);
+          o.connect(g);
+          g.connect(actx.destination);
+          o.start(t + i * 0.055);
+          o.stop(t + i * 0.055 + 0.24);
+        });
+      } catch (e) {}
+    }
+
+    function burstParticles() {
+      const canvas = document.getElementById('fx-canvas');
+      const shell = document.getElementById('arcade-shell');
+      canvas.width = shell.clientWidth;
+      canvas.height = shell.clientHeight;
+      const ctx = canvas.getContext('2d');
+      const palette = ['#34D399', '#FBBF24', '#38BDF8', '#A78BFA'];
+      const sparks = Array.from({ length: 28 }, () => ({
+        x: canvas.width * (0.3 + Math.random() * 0.4),
+        y: canvas.height * 0.46,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -Math.random() * 8 - 2.5,
+        r: Math.random() * 5 + 3,
+        c: palette[Math.floor(Math.random() * palette.length)],
+        life: 1
+      }));
+      let tick = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        sparks.forEach(s => {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.35;
+          s.life -= 0.025;
+          if (s.life > 0) {
+            ctx.globalAlpha = Math.max(0, s.life);
+            ctx.fillStyle = s.c;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        tick++;
+        if (tick < 42) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      step();
+    }
+
+    function floatText(anchorEl, label, colorClass) {
+      const r = anchorEl.getBoundingClientRect();
+      const el = document.createElement('div');
+      el.className = `floating-damage ${colorClass}`;
+      el.textContent = label;
+      el.style.left = `${r.left + r.width * 0.5 - 30}px`;
+      el.style.top = `${r.top - 6}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 920);
+    }
+
+    let timerInterval = null;
+    let timeLeft = 10.0;
+
+    function startSpeedTimer() {
+      clearInterval(timerInterval);
+      timeLeft = 10.0;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (game.locked) return;
+        timeLeft = Math.max(0, +(timeLeft - 0.1).toFixed(1));
+        updateTimerUI();
+      }, 100);
+    }
+
+    function updateTimerUI() {
+      const pct = (timeLeft / 10.0) * 100;
+      document.getElementById('speed-bar').style.width = `${pct}%`;
+      document.getElementById('speed-label').textContent = timeLeft > 0 ? `⚡ ${timeLeft.toFixed(1)}s` : `⏱️ 搶分結束`;
+    }
+
+    function getRankInfo(exp) {
+      let current = RANKS[0];
+      let next = RANKS[1] || { minExp: 1500, title: 'MAX' };
+      for (let i = 0; i < RANKS.length; i++) {
+        if (exp >= RANKS[i].minExp) {
+          current = RANKS[i];
+          next = RANKS[i + 1] || { minExp: RANKS[i].minExp + 500, title: 'MAX' };
+        }
+      }
+      const span = Math.max(1, next.minExp - current.minExp);
+      const pct = Math.min(100, Math.round(((exp - current.minExp) / span) * 100));
+      return { title: current.title, pct, label: `${exp - current.minExp} / ${span}` };
+    }
+
+    function updateExamUI() {
+      const fireCount = QUESTIONS.filter(q => q.exam === '消防設備士').length;
+      const safetyCount = QUESTIONS.filter(q => q.exam === '職安管理乙級').length;
+      const allCount = QUESTIONS.length;
+
+      document.getElementById('count-exam-fire').textContent = `共 ${fireCount} 關 · 歷屆＋修法魔王`;
+      document.getElementById('count-exam-safety').textContent = `共 ${safetyCount} 關 · 技術士精選`;
+      document.getElementById('count-exam-all').textContent = `抓取全部 ${allCount} 關（消防 ${fireCount} 題＋職安 ${safetyCount} 題）`;
+
+      document.getElementById('btn-exam-fire').className = game.exam === '消防設備士'
+        ? 'p-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 text-left'
+        : 'p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 text-left';
+
+      document.getElementById('btn-exam-safety').className = game.exam === '職安管理乙級'
+        ? 'p-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 text-left'
+        : 'p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 text-left';
+
+      document.getElementById('btn-exam-all').className = game.exam === '全部題庫'
+        ? 'col-span-2 p-2.5 rounded-xl border-2 border-sky-400 bg-sky-500/15 flex items-center justify-between text-left'
+        : 'col-span-2 p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 flex items-center justify-between text-left';
+    }
+
+    function updateHUD() {
+      const rank = getRankInfo(game.exp);
+      document.getElementById('rank-badge').textContent = rank.title;
+      document.getElementById('exam-tag').textContent = game.exam === '全部題庫'
+        ? `全部題庫 (${QUESTIONS.length}題)`
+        : game.exam;
+      document.getElementById('exp-text').textContent = rank.label;
+      document.getElementById('exp-bar').style.width = `${rank.pct}%`;
+      document.getElementById('score-hud').textContent = `${game.score} 分`;
+
+      const comboEl = document.getElementById('combo-hud');
+      comboEl.textContent = game.combo >= 2 ? `🔥 ${game.combo} COMBO` : `${game.combo} COMBO`;
+      comboEl.className = game.combo >= 2 ? 'text-xs font-black text-amber-400' : 'text-xs font-black text-slate-400';
+
+      const hpBox = document.getElementById('hp-hearts');
+      hpBox.innerHTML = '';
+      for (let i = 0; i < game.maxHp; i++) {
+        hpBox.innerHTML += `<span class="text-sm leading-none">${i < game.hp ? '❤️' : '🖤'}</span>`;
+      }
+
+      document.getElementById('sound-btn').textContent = game.sound ? '🔊' : '🔇';
+      const dot = document.getElementById('vault-dot');
+      if (game.wrongIds.length > 0) {
+        dot.textContent = game.wrongIds.length;
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+      updateExamUI();
+    }
+
+    function renderStage(q) {
+      game.current = q;
+      game.locked = false;
+      closeSheet();
+
+      const card = document.getElementById('question-card');
+      const bossPill = document.getElementById('boss-pill');
+      if (q.isBoss) {
+        card.classList.add('boss-card');
+        bossPill.classList.remove('hidden');
+      } else {
+        card.classList.remove('boss-card');
+        bossPill.classList.add('hidden');
+      }
+
+      const prefix = game.exam === '全部題庫' ? `${q.exam} · ` : '';
+      document.getElementById('q-meta').textContent = `${prefix}${q.year} · ${q.subject}`;
+      document.getElementById('q-text').textContent = q.question;
+      document.getElementById('q-tags').textContent = q.tags.map(t => `#${t}`).join('  ');
+
+      const box = document.getElementById('options-box');
+      box.innerHTML = '';
+      ['A', 'B', 'C', 'D'].forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'game-key';
+        btn.dataset.key = k;
+        btn.onclick = () => pickOption(k, btn);
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 text-sky-300 font-black text-xs flex items-center justify-center shrink-0">${k}</span>
+          <span class="flex-1 font-bold text-slate-100 leading-snug">${q.options[k]}</span>
+          <span class="key-badge hidden text-[10px] font-black px-2 py-0.5 rounded-full shrink-0"></span>
+        `;
+        box.appendChild(btn);
+      });
+
+      startSpeedTimer();
+    }
+
+    function jumpToQuestion(qId) {
+      const target = QUESTIONS.find(item => item.id === qId);
+      if (!target) return;
+      game.revengeMode = false;
+      if (!game.seenIds.includes(target.id)) game.seenIds.push(target.id);
+      switchTab('arena');
+      renderStage(target);
+    }
+
+    function setReviewFilter(mode) {
+      game.reviewFilter = mode;
+      ['all', 'boss', 'wrong'].forEach(m => {
+        const chip = document.getElementById(`rev-chip-${m}`);
+        chip.className = m === mode
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-black shrink-0'
+          : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-bold shrink-0';
+      });
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      const basePool = game.exam === '全部題庫'
+        ? QUESTIONS.slice()
+        : QUESTIONS.filter(q => q.exam === game.exam);
+
+      let items = basePool;
+      if (game.reviewFilter === 'boss') items = basePool.filter(q => q.isBoss);
+      if (game.reviewFilter === 'wrong') items = basePool.filter(q => game.wrongIds.includes(q.id));
+
+      document.getElementById('review-summary').textContent =
+        `目前範圍：${game.exam}（顯示 ${items.length} / ${basePool.length} 題）`;
+
+      const listEl = document.getElementById('review-list');
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 text-center text-xs text-slate-400">此篩選條件下目前沒有題目</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((q, idx) => {
+        const isWrong = game.wrongIds.includes(q.id);
+        const isSeen = game.seenIds.includes(q.id);
+        const statusBadge = isWrong
+          ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">復仇中</span>`
+          : isSeen
+          ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">已刷過</span>`
+          : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">待複習</span>`;
+
+        return `
+          <div onclick="jumpToQuestion('${q.id}')" class="bg-slate-900/90 border border-slate-800 hover:border-sky-400/50 rounded-2xl p-3 space-y-1.5 cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-bold">
+              <span class="text-sky-300">#${idx + 1} · ${q.exam} · ${q.year} · ${q.subject}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                ${q.isBoss ? '<span class="text-amber-400">⚠️ 魔王</span>' : ''}
+                ${statusBadge}
+              </div>
+            </div>
+            <p class="text-xs font-bold text-slate-100 leading-snug">${q.question}</p>
+            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/80">
+              <span class="text-emerald-400 font-black">正解：(${q.answer}) ${q.options[q.answer]}</span>
+              <span class="text-sky-400 font-bold">去作答 →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function pickOption(choice, btn) {
+      if (game.locked) return;
+      game.locked = true;
+      clearInterval(timerInterval);
+
+      const q = game.current;
+      const ok = choice === q.answer;
+      const prevRank = getRankInfo(game.exp).title;
+
+      if (!game.stats[q.subject]) game.stats[q.subject] = { right: 0, total: 0 };
+      game.stats[q.subject].total += 1;
+
+      const keys = Array.from(document.querySelectorAll('#options-box .game-key'));
+      let gainedExp = 0;
+
+      if (ok) {
+        game.combo += 1;
+        game.score += 1;
+        game.stats[q.subject].right += 1;
+        const wasWrong = game.wrongIds.includes(q.id);
+        game.wrongIds = game.wrongIds.filter(id => id !== q.id);
+
+        if (wasWrong && game.hp < game.maxHp) game.hp += 1;
+
+        const base = q.isBoss ? 80 : 40;
+        const speedBonus = timeLeft > 0 ? 25 : 0;
+        const comboBonus = Math.min(60, (game.combo - 1) * 15);
+        gainedExp = base + speedBonus + comboBonus;
+        game.exp += gainedExp;
+
+        btn.classList.add('key-hit');
+        const badge = btn.querySelector('.key-badge');
+        badge.textContent = `HIT +${gainedExp}`;
+        badge.className = 'key-badge text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-300 text-slate-950 shrink-0';
+
+        keys.forEach(k => {
+          k.disabled = true;
+          if (k.dataset.key !== choice) k.classList.add('key-dim');
+        });
+
+        const nowRank = getRankInfo(game.exp).title;
+        if (nowRank !== prevRank) sfx('levelup');
+        else sfx('win');
+
+        burstParticles();
+        if (navigator.vibrate) navigator.vibrate(25);
+        floatText(btn, `+${gainedExp} EXP`, 'text-emerald-300');
+      } else {
+        game.combo = 0;
+        game.hp = Math.max(1, game.hp - 1);
+        if (!game.wrongIds.includes(q.id)) game.wrongIds.push(q.id);
+
+        btn.classList.add('key-miss');
+        const badge = btn.querySelector('.key-badge');
+        badge.textContent = 'MISS -1 HP';
+        badge.className = 'key-badge text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-300 text-slate-950 shrink-0';
+
+        keys.forEach(k => {
+          k.disabled = true;
+          if (k.dataset.key !== choice && k.dataset.key !== q.answer) k.classList.add('key-dim');
+        });
+
+        sfx('miss');
+        const shell = document.getElementById('arcade-shell');
+        shell.classList.remove('screen-shake');
+        void shell.offsetWidth;
+        shell.classList.add('screen-shake');
+        if (navigator.vibrate) navigator.vibrate([45, 30, 45]);
+        floatText(btn, `-1 HP`, 'text-rose-400');
+
+        setTimeout(() => {
+          const ansBtn = keys.find(k => k.dataset.key === q.answer);
+          if (ansBtn) {
+            ansBtn.classList.remove('key-dim');
+            ansBtn.classList.add('key-hit');
+            const ab = ansBtn.querySelector('.key-badge');
+            ab.textContent = '正解 ✓';
+            ab.className = 'key-badge text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-300 text-slate-950 shrink-0';
+          }
+        }, 200);
+      }
+
+      saveGame();
+      updateHUD();
+      renderVault();
+      renderReviewList();
+
+      setTimeout(() => openSheet(ok, q, gainedExp), ok ? 360 : 480);
+    }
+
+    function openSheet(ok, q, gainedExp) {
+      const badge = document.getElementById('sheet-result-badge');
+      if (ok) {
+        badge.textContent = `⚔️ 擊破得分 · +${gainedExp} EXP`;
+        badge.className = 'px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-500/20 text-emerald-300';
+      } else {
+        badge.textContent = `💥 受到傷害 · 收入復仇室`;
+        badge.className = 'px-2.5 py-1 rounded-lg text-xs font-black bg-rose-500/20 text-rose-300';
+      }
+      document.getElementById('sheet-ans-text').textContent = `正解：(${q.answer}) ${q.options[q.answer]}`;
+      document.getElementById('sheet-exp').textContent = q.explanation;
+
+      const lawEl = document.getElementById('sheet-law');
+      if (q.lawNote) {
+        lawEl.textContent = q.lawNote;
+        lawEl.classList.remove('hidden');
+      } else {
+        lawEl.classList.add('hidden');
+      }
+
+      document.getElementById('sheet-backdrop').classList.add('open');
+      document.getElementById('battle-sheet').classList.add('open');
+    }
+
+    function closeSheet() {
+      document.getElementById('sheet-backdrop').classList.remove('open');
+      document.getElementById('battle-sheet').classList.remove('open');
+    }
+
+    function getPool() {
+      let pool = game.exam === '全部題庫'
+        ? QUESTIONS.slice()
+        : QUESTIONS.filter(q => q.exam === game.exam);
+
+      if (game.revengeMode && game.wrongIds.length > 0) {
+        const rev = pool.filter(q => game.wrongIds.includes(q.id));
+        if (rev.length > 0) return rev;
+      }
+      return pool.length > 0 ? pool : QUESTIONS;
+    }
+
+    function nextQuestion() {
+      const pool = getPool();
+      const unseen = pool.filter(q => !game.seenIds.includes(q.id) && (!game.current || q.id !== game.current.id));
+      let candidates = unseen;
+      if (candidates.length === 0) {
+        game.seenIds = game.current ? [game.current.id] : [];
+        candidates = pool.filter(q => !game.current || q.id !== game.current.id);
+      }
+      const list = candidates.length > 0 ? candidates : pool;
+      const picked = list[Math.floor(Math.random() * list.length)];
+      if (!game.seenIds.includes(picked.id)) game.seenIds.push(picked.id);
+      renderStage(picked);
+    }
+
+    function renderVault() {
+      const bars = document.getElementById('subject-bars');
+      bars.innerHTML = '';
+      Object.entries(game.stats).forEach(([sub, s]) => {
+        const pct = s.total > 0 ? Math.round((s.right / s.total) * 100) : 0;
+        const barCls = pct < 60 ? 'bg-rose-400' : 'bg-emerald-400';
+        bars.innerHTML += `
+          <div>
+            <div class="flex justify-between text-[10px] font-bold mb-0.5">
+              <span class="text-slate-300">${sub}</span>
+              <span class="text-slate-400">${pct}% (${s.right}/${s.total})</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${barCls}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      const cards = document.getElementById('vault-cards');
+      const list = QUESTIONS.filter(q => game.wrongIds.includes(q.id));
+      if (list.length === 0) {
+        cards.innerHTML = `<div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 text-center text-xs text-slate-400">🏆 復仇室已清空，全數擊破！</div>`;
+        return;
+      }
+      cards.innerHTML = list.map(q => `
+        <div onclick="jumpToQuestion('${q.id}')" class="bg-slate-900/90 border border-slate-800 hover:border-rose-400/50 rounded-2xl p-3 space-y-1 cursor-pointer">
+          <div class="flex items-center justify-between text-[10px] font-bold">
+            <span class="text-sky-300">${q.exam} · ${q.year} · ${q.subject}</span>
+            ${q.isBoss ? '<span class="text-amber-400">⚠️ 魔王題</span>' : ''}
+          </div>
+          <p class="text-xs font-bold text-slate-100 leading-snug">${q.question}</p>
+          <div class="text-[11px] font-black text-emerald-400">正解：(${q.answer}) ${q.options[q.answer]}</div>
+        </div>
+      `).join('');
+    }
+
+    function startRevengeMode() {
+      game.revengeMode = true;
+      switchTab('arena');
+      nextQuestion();
+    }
+
+    function switchTab(name) {
+      closeSheet();
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${name}`).classList.add('active');
+
+      ['arena', 'review', 'vault', 'settings'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        el.className = t === name
+          ? 'flex flex-col items-center gap-0.5 text-emerald-400 font-black relative'
+          : 'flex flex-col items-center gap-0.5 text-slate-400 font-bold relative';
+      });
+      if (name === 'vault') renderVault();
+      if (name === 'review') renderReviewList();
+    }
+
+    let raidTarget = null;
+    function triggerRaid() {
+      const pool = getPool();
+      raidTarget = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('raid-banner-text').textContent = `${raidTarget.subject}：${raidTarget.question}`;
+      document.getElementById('raid-banner').classList.add('show');
+      sfx('win');
+    }
+
+    function acceptRaid() {
+      document.getElementById('raid-banner').classList.remove('show');
+      game.revengeMode = false;
+      switchTab('arena');
+      if (raidTarget) renderStage(raidTarget);
+    }
+
+    function switchExam(ex) {
+      game.exam = ex;
+      game.revengeMode = false;
+      game.seenIds = [];
+      saveGame();
+      updateHUD();
+      renderReviewList();
+      nextQuestion();
+    }
+
+    function changeGoal(v) {
+      game.dailyGoal = parseInt(v, 10);
+      document.getElementById('goal-badge').textContent = `每天 ${game.dailyGoal} 題`;
+      saveGame();
+    }
+
+    function toggleSound() {
+      game.sound = !game.sound;
+      saveGame();
+      updateHUD();
+    }
+
+    function openInstallModal() {
+      document.getElementById('install-modal').classList.remove('hidden');
+    }
+
+    function closeInstallModal(e) {
+      if (!e || e.target.id === 'install-modal') document.getElementById('install-modal').classList.add('hidden');
+    }
+
+    function resetGame() {
+      localStorage.removeItem(SAVE_KEY);
+      location.reload();
+    }
+
+    loadGame();
+    document.getElementById('goal-slider').value = game.dailyGoal;
+    document.getElementById('goal-badge').textContent = `每天 ${game.dailyGoal} 題`;
+    document.getElementById('boost-check').checked = game.boost;
+    updateHUD();
+    renderVault();
+    renderReviewList();
+    nextQuestion();
+  </script>
+</body>
+</html>
