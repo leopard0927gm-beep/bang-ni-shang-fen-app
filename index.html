@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="幫你上分" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <title>幫你上分｜突襲式備考複習助手</title>
+  <link id="manifest-link" rel="manifest" />
+  <link id="apple-icon-link" rel="apple-touch-icon" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-warm: #F7F5F0;
+      --card-bg: #FFFFFF;
+      --teal-primary: #1F6E65;
+      --teal-light: #E8F3F1;
+      --teal-glow: rgba(31, 110, 101, 0.25);
+      --sage-muted: #5C726D;
+      --amber-accent: #D97724;
+      --amber-light: #FDF3E7;
+      --ink-dark: #1E2927;
+      --ink-muted: #647471;
+      --border-soft: #E6E2D8;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #EAE6DD;
+      color: var(--ink-dark);
+      user-select: none;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-warm);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(30, 41, 39, 0.12);
+    }
+
+    .app-header {
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-left: 18px;
+      padding-right: 18px;
+      padding-bottom: 8px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .app-main {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-view {
+      position: absolute;
+      inset: 0;
+      padding: 4px 18px 10px 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .tab-view.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .scroll-area {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 12px;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    .app-nav {
+      padding-bottom: calc(var(--safe-bottom) + 8px);
+      padding-top: 8px;
+      padding-left: 16px;
+      padding-right: 16px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    /* 單螢幕自適應字級與選項網格 */
+    .q-text {
+      font-size: clamp(15px, 2.15dvh, 18px);
+      line-height: 1.52;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.3dvh, 12px);
+      margin-top: auto;
+    }
+
+    .opt-btn {
+      min-height: clamp(46px, 6.4dvh, 56px);
+      padding: clamp(9px, 1.25dvh, 13px) 14px;
+      font-size: clamp(14px, 1.9dvh, 15.5px);
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .opt-btn:active:not(:disabled) {
+      transform: scale(0.982);
+    }
+
+    /* 超矮螢幕（如 iPhone SE 或縮放模式）自動切雙欄 2x2，確保單螢幕完整容納 */
+    @media (max-height: 700px) {
+      .options-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .opt-btn {
+        min-height: 44px;
+        padding: 8px 10px;
+        font-size: 13px;
+        gap: 7px;
+      }
+      .opt-badge {
+        width: 24px !important;
+        height: 24px !important;
+        font-size: 12px !important;
+      }
+    }
+
+    /* 正解公布特效 */
+    .opt-correct {
+      background: linear-gradient(135deg, #E8F5F2 0%, #D8EFEA 100%) !important;
+      border-color: #1F6E65 !important;
+      box-shadow: 0 6px 20px rgba(31, 110, 101, 0.18);
+      animation: correctPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .opt-correct::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 90%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+      transform: skewX(-20deg);
+      animation: shimmerSweep 0.75s ease-out forwards;
+    }
+
+    .opt-wrong {
+      background: #FDF2EE !important;
+      border-color: #D96B43 !important;
+      animation: gentleShake 0.36s ease-in-out;
+    }
+
+    .opt-dimmed {
+      opacity: 0.52;
+    }
+
+    .stamp-badge {
+      animation: stampIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes correctPop {
+      0% { transform: scale(0.97); }
+      50% { transform: scale(1.018); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { left: -120%; }
+      100% { left: 150%; }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    @keyframes stampIn {
+      0% { opacity: 0; transform: scale(0.5) rotate(-8deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-38px) scale(1.12); }
+    }
+
+    .score-float {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 800;
+      color: #1F6E65;
+      font-size: 16px;
+      z-index: 90;
+      animation: floatUpFade 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 上滑回饋抽屜（不把題目擠出單螢幕） */
+    .feedback-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 41, 39, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 35;
+    }
+    .feedback-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .feedback-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #FFFFFF;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 18px 20px calc(var(--safe-bottom) + 18px) 20px;
+      box-shadow: 0 -10px 35px rgba(30, 41, 39, 0.16);
+      transform: translateY(105%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 40;
+      max-height: 68dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .feedback-sheet.open {
+      transform: translateY(0);
+    }
+
+    /* 模擬鎖屏推播通知橫幅 */
+    .raid-banner {
+      position: absolute;
+      top: calc(var(--safe-top) + 8px);
+      left: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(31, 110, 101, 0.22);
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(24, 38, 35, 0.18);
+      transform: translateY(-140%);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 60;
+      cursor: pointer;
+    }
+    .raid-banner.show {
+      transform: translateY(0);
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- 模擬突襲推播橫幅 -->
+    <div class="raid-banner" id="raid-banner" onclick="acceptRaidNotification()">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#1F6E65] text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
+          上分
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#1F6E65] tracking-wide">⚡ 幫你上分 · 突襲抽考</span>
+            <span class="text-[11px] text-[#647471]">剛剛</span>
+          </div>
+          <p id="raid-banner-text" class="text-[13px] font-medium text-[#1E2927] line-clamp-2 mt-0.5 leading-snug">
+            消防法規突襲：管理權人未依規定維護設備限期不改善，現行罰鍰是多少？
+          </p>
+          <span class="inline-block text-[11px] text-[#D97724] font-semibold mt-1">點此 10 秒秒答 +1 分 →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 頂部狀態列 -->
+    <header class="app-header">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-[#1F6E65] text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+            分
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-[16px] font-extrabold tracking-tight text-[#1E2927]">幫你上分</h1>
+              <span id="exam-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F3F1] text-[#1F6E65]">
+                消防設備士
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- 音效切換 -->
+          <button id="sound-toggle-btn" onclick="toggleSound()" title="音效開關"
+            class="w-8 h-8 rounded-full bg-white border border-[#E6E2D8] flex items-center justify-center text-sm text-[#5C726D] active:scale-95 transition">
+            🔊
+          </button>
+          <!-- 安裝到桌面引導 -->
+          <button onclick="openInstallModal()" title="安裝到手機桌面"
+            class="w-8 h-8 rounded-full bg-white border border-[#E6E2D8] flex items-center justify-center text-sm text-[#5C726D] active:scale-95 transition">
+            📲
+          </button>
+          <!-- 模擬突襲推播 -->
+          <button onclick="triggerRaidNotification()"
+            class="px-2.5 h-8 rounded-full bg-[#FDF3E7] border border-[#F3D8B6] text-[#D97724] text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+            <span>⚡</span><span>突襲測試</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 今日進度與連勝 -->
+      <div class="mt-2.5 bg-white/85 border border-[#E6E2D8] rounded-2xl px-3.5 py-2 flex items-center justify-between gap-3">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+            <span class="text-[#5C726D]">今日上分目標</span>
+            <span id="daily-progress-text" class="text-[#1F6E65] font-bold">0 / 5 題</span>
+          </div>
+          <div class="w-full h-2 bg-[#ECE8DF] rounded-full overflow-hidden">
+            <div id="daily-progress-bar" class="h-full bg-[#1F6E65] rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 pl-2 border-l border-[#E6E2D8]">
+          <div class="text-center">
+            <div id="streak-count" class="text-xs font-extrabold text-[#D97724]">🔥 1天</div>
+            <div class="text-[10px] text-[#647471]">連勝</div>
+          </div>
+          <div class="text-center">
+            <div id="total-score" class="text-xs font-extrabold text-[#1F6E65]">0 分</div>
+            <div class="text-[10px] text-[#647471]">累積</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主內容區（三頁切換） -->
+    <main class="app-main">
+      <!-- 分頁 1：上分戰場（單螢幕無捲動） -->
+      <section id="view-arena" class="tab-view active">
+        <!-- 題卡資訊 -->
+        <div class="bg-white border border-[#E6E2D8] rounded-3xl p-4 sm:p-5 shadow-sm flex-1 min-h-0 flex flex-col justify-between mb-2.5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="q-year-subject" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#F3F1EC] text-[#5C726D]">
+                  114年 · 消防法規概要
+                </span>
+                <span id="q-mode-tag" class="hidden text-[11px] font-bold px-2 py-1 rounded-lg bg-[#FDF3E7] text-[#D97724]">
+                  急救箱複習
+                </span>
+              </div>
+              <span id="q-index-label" class="text-[11px] font-semibold text-[#647471]">#1</span>
+            </div>
+
+            <!-- 題幹 -->
+            <p id="q-text" class="q-text font-semibold text-[#1E2927] tracking-normal">
+              載入題目中...
+            </p>
+          </div>
+
+          <!-- 底部微提示 -->
+          <div class="flex items-center justify-between pt-2 mt-2 border-t border-[#F2EFE9] text-[11px] text-[#647471]">
+            <span id="q-tag-list">#高頻考點</span>
+            <button onclick="nextQuestion()" class="text-[#1F6E65] font-semibold active:opacity-70">
+              跳過換題 →
+            </button>
+          </div>
+        </div>
+
+        <!-- 四個單手大按鈕 -->
+        <div id="options-container" class="options-grid shrink-0"></div>
+      </section>
+
+      <!-- 分頁 2：錯題急救箱 -->
+      <section id="view-vault" class="tab-view">
+        <div class="flex items-center justify-between mb-2.5 shrink-0">
+          <div>
+            <h2 class="text-[16px] font-extrabold text-[#1E2927]">錯題急救箱</h2>
+            <p class="text-[11px] text-[#647471]">答錯與標記模糊的題目會優先回流突襲</p>
+          </div>
+          <button id="start-vault-drill-btn" onclick="startVaultDrill()"
+            class="px-3.5 py-2 rounded-xl bg-[#1F6E65] text-white text-xs font-bold shadow-sm active:scale-95 transition">
+            急救突襲
+          </button>
+        </div>
+
+        <!-- 各科掌握度條 -->
+        <div class="bg-white border border-[#E6E2D8] rounded-2xl p-3.5 mb-2.5 shrink-0">
+          <div class="text-xs font-bold text-[#1E2927] mb-2">各科答對率雷達</div>
+          <div id="subject-stats-list" class="space-y-2"></div>
+        </div>
+
+        <!-- 篩選膠囊 -->
+        <div class="flex items-center gap-1.5 mb-2 shrink-0">
+          <button onclick="setVaultFilter('all')" id="filter-all"
+            class="vault-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-[#1F6E65] text-white">
+            全部錯題
+          </button>
+          <button onclick="setVaultFilter('law')" id="filter-law"
+            class="vault-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-white border border-[#E6E2D8] text-[#5C726D]">
+            ⚠️ 修法必看
+          </button>
+        </div>
+
+        <!-- 錯題清單 -->
+        <div id="vault-list" class="scroll-area space-y-2"></div>
+      </section>
+
+      <!-- 分頁 3：突襲排程設定 -->
+      <section id="view-settings" class="tab-view">
+        <div class="scroll-area space-y-3">
+          <!-- 目標考科選擇 -->
+          <div class="bg-white border border-[#E6E2D8] rounded-2xl p-4">
+            <div class="text-xs font-bold text-[#1E2927] mb-2">🎯 目前備考目標</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="selectExamTarget('消防設備士')" id="target-fire-tech"
+                class="exam-target-btn p-2.5 rounded-xl border-2 border-[#1F6E65] bg-[#E8F3F1] text-left">
+                <div class="text-xs font-extrabold text-[#1F6E65]">消防設備士</div>
+                <div class="text-[10px] text-[#5C726D] mt-0.5">近5年歷屆＋修法</div>
+              </button>
+              <button onclick="selectExamTarget('職安管理乙級')" id="target-safety"
+                class="exam-target-btn p-2.5 rounded-xl border border-[#E6E2D8] bg-white text-left">
+                <div class="text-xs font-extrabold text-[#1E2927]">職安管理乙級</div>
+                <div class="text-[10px] text-[#647471] mt-0.5">技術士精選示範題</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 不定時推播頻率 -->
+          <div class="bg-white border border-[#E6E2D8] rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#1E2927]">⚡ 每日突襲上限</span>
+              <span id="daily-goal-label" class="text-xs font-extrabold text-[#1F6E65] bg-[#E8F3F1] px-2.5 py-0.5 rounded-full">
+                每天 5 題
+              </span>
+            </div>
+            <input type="range" id="daily-goal-slider" min="3" max="15" value="5" oninput="updateDailyGoal(this.value)"
+              class="w-full accent-[#1F6E65] cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-[#647471]">
+              <span>輕鬆 3 題</span>
+              <span>標準 5 題</span>
+              <span>衝刺 15 題</span>
+            </div>
+
+            <div class="pt-2 border-t border-[#F2EFE9] flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-[#1E2927]">零碎時段加權推播</div>
+                <div class="text-[10px] text-[#647471]">午休 12:00 與通勤 18:30 提高抽考率</div>
+              </div>
+              <input type="checkbox" id="commute-boost-toggle" checked onchange="saveSettings()"
+                class="w-5 h-5 accent-[#1F6E65] rounded cursor-pointer" />
+            </div>
+
+            <div class="pt-2 border-t border-[#F2EFE9] flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-[#1E2927]">允許突襲時段</div>
+                <div class="text-[10px] text-[#647471]">避開睡眠時間，不製造焦慮</div>
+              </div>
+              <span class="text-xs font-bold text-[#5C726D] bg-[#F7F5F0] px-2.5 py-1 rounded-lg">
+                08:30 – 22:00
+              </span>
+            </div>
+          </div>
+
+          <!-- LINE 綁定與資料管理 -->
+          <div class="bg-white border border-[#E6E2D8] rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-[#1E2927]">LINE 官方帳號連動</div>
+                <div class="text-[10px] text-[#647471]">多裝置同步戰績與雙通道突襲提醒</div>
+              </div>
+              <span class="text-[11px] font-bold text-[#1F6E65] bg-[#E8F3F1] px-2.5 py-1 rounded-lg">
+                單機測試版
+              </span>
+            </div>
+            <button onclick="resetAllProgress()"
+              class="w-full py-2 rounded-xl border border-[#E6E2D8] text-xs font-semibold text-[#647471] active:bg-[#F7F5F0]">
+              重置本機作答紀錄
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 作答後上滑回饋抽屜 -->
+      <div class="feedback-backdrop" id="feedback-backdrop" onclick="closeFeedbackSheet()"></div>
+      <div class="feedback-sheet" id="feedback-sheet">
+        <div class="w-10 h-1 bg-[#E0DCD2] rounded-full mx-auto mb-3 shrink-0"></div>
+        <div class="flex items-center justify-between mb-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span id="fb-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#E8F3F1] text-[#1F6E65]">
+              +1 分到手！
+            </span>
+            <span id="fb-streak-msg" class="text-xs font-bold text-[#D97724]"></span>
+          </div>
+          <span id="fb-answer-chip" class="text-xs font-bold text-[#5C726D]">正解：(C)</span>
+        </div>
+
+        <div class="overflow-y-auto space-y-2.5 pr-1 flex-1 min-h-0">
+          <p id="fb-explanation" class="text-[13.5px] leading-relaxed text-[#1E2927] bg-[#F7F5F0] p-3 rounded-2xl">
+            解析內容
+          </p>
+          <div id="fb-law-box" class="hidden p-3 rounded-2xl bg-[#FDF3E7] border border-[#F3D8B6] text-[12.5px] text-[#9A4E12] leading-snug">
+            <span class="font-extrabold">⚠️ 現行法規修法提醒：</span>
+            <span id="fb-law-text"></span>
+          </div>
+        </div>
+
+        <!-- 間隔重複回饋按鈕 -->
+        <div id="fb-actions" class="mt-3 pt-2 border-t border-[#F2EFE9] shrink-0"></div>
+      </div>
+    </main>
+
+    <!-- 底部導覽列 -->
+    <nav class="app-nav">
+      <button onclick="switchTab('arena')" id="nav-arena" class="nav-btn flex flex-col items-center gap-0.5 text-[#1F6E65] font-bold">
+        <span class="text-lg leading-none">🎯</span>
+        <span class="text-[11px]">上分戰場</span>
+      </button>
+      <button onclick="switchTab('vault')" id="nav-vault" class="nav-btn flex flex-col items-center gap-0.5 text-[#647471] font-medium relative">
+        <span class="text-lg leading-none">🧰</span>
+        <span class="text-[11px]">錯題急救箱</span>
+        <span id="vault-badge-count" class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#D97724] text-white text-[10px] font-bold flex items-center justify-center">
+          0
+        </span>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-0.5 text-[#647471] font-medium">
+        <span class="text-lg leading-none">⏱️</span>
+        <span class="text-[11px]">突襲排程</span>
+      </button>
+    </nav>
+
+    <!-- 手機桌面安裝引導彈窗 -->
+    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-end justify-center p-4" onclick="closeInstallModal(event)">
+      <div class="bg-white w-full max-w-[440px] rounded-3xl p-5 space-y-3 shadow-xl" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-[#1E2927]">📲 安裝「幫你上分」到手機桌面</h3>
+          <button onclick="closeInstallModal()" class="text-sm text-[#647471] px-2 py-1">✕</button>
+        </div>
+        <p class="text-xs text-[#5C726D] leading-relaxed">
+          加入主畫面後即可全螢幕使用，無瀏覽器網址列干擾，支援 iPhone 12 / iPhone 17 單手秒答與鎖屏突襲通知。
+        </p>
+        <div class="bg-[#F7F5F0] rounded-2xl p-3.5 space-y-2 text-xs text-[#1E2927]">
+          <div class="font-bold text-[#1F6E65]">🍎 iPhone（請使用 Safari 開啟）：</div>
+          <div>1. 點擊底部工具列正中央的 <b>「分享」圖示（⍐）</b></div>
+          <div>2. 往下滑選擇 <b>「加入主畫面」</b> → 點右上角「新增」</div>
+        </div>
+        <div class="bg-[#F7F5F0] rounded-2xl p-3.5 space-y-1.5 text-xs text-[#1E2927]">
+          <div class="font-bold text-[#1F6E65]">🤖 Android（Chrome 瀏覽器）：</div>
+          <div>點擊右上角 <b>「⋮」選單</b> → 選擇 <b>「安裝應用程式」</b></div>
+        </div>
+        <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-[#1F6E65] text-white text-xs font-bold">
+          我知道了
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 動態注入 PWA Manifest 與 iOS Apple Touch Icon
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#1F6E65"/>
+        <text x="256" y="295" font-size="210" font-weight="800" fill="#F7F5F0" text-anchor="middle" font-family="sans-serif">上分</text>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
+      document.getElementById('apple-icon-link').href = iconUrl;
+
+      const manifest = {
+        name: '幫你上分｜突襲式備考助手',
+        short_name: '幫你上分',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#F7F5F0',
+        theme_color: '#1F6E65',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+    })();
+
+    // 題庫資料（消防設備士近5年精選＋修法提示 ＋ 職安乙級示範）
+    const QUESTION_BANK = [
+      {
+        id: 'fire-114-law-01',
+        exam: '消防設備士',
+        year: '114年',
+        subject: '消防法規概要',
+        question: '依消防法規定，管理權人未依規定設置或維護消防安全設備，經通知限期改善，屆期不改善者，處新臺幣多少元罰鍰？',
+        options: {
+          A: '6千元以上3萬元以下',
+          B: '1萬元以上5萬元以下',
+          C: '2萬元以上10萬元以下',
+          D: '3萬元以上15萬元以下'
+        },
+        answer: 'C',
+        explanation: '依現行消防法第37條規定，未依規定設置或維護消防安全設備，經通知限期改善屆期不改善者，處新臺幣2萬元以上10萬元以下罰鍰，並得按次處罰。',
+        lawNote: '近年消防法修法已將罰鍰下限由6千元大幅提高至2萬元，寫歷屆試題時切勿背到舊數字！',
+        tags: ['消防法', '罰則數字', '高頻必考']
+      },
+      {
+        id: 'fire-114-fire-08',
+        exam: '消防設備士',
+        year: '114年',
+        subject: '火災學概要',
+        question: '下列何種燃燒型態最容易在通風受限的室內空間中，因可燃性熱解氣體累積而引發爆燃（Backdraft）？',
+        options: {
+          A: '表面燃燒',
+          B: '預混型燃燒',
+          C: '通風控制燃燒（悶燒缺氧）',
+          D: '液面蒸發燃燒'
+        },
+        answer: 'C',
+        explanation: '室內通風受限時火勢因缺氧轉為悶燒，高溫下持續產生大量未燃碳粒與可燃氣體；一旦門窗開啟補入新鮮空氣，瞬間達到燃燒界限即引發爆燃。',
+        lawNote: null,
+        tags: ['火災學', '爆燃現象', '通風控制']
+      },
+      {
+        id: 'fire-113-alarm-15',
+        exam: '消防設備士',
+        year: '113年',
+        subject: '警報與避難系統',
+        question: '火警自動警報設備之受信總機，其主電源與備用電源自動切換功能之主要目的為何？',
+        options: {
+          A: '降低偵煙式探測器誤報率',
+          B: '確保市電中斷時系統仍能持續警戒與動作',
+          C: '縮短緊急廣播延遲時間',
+          D: '提高撒水頭額定動作溫度'
+        },
+        answer: 'B',
+        explanation: '火災發生時極易伴隨停電或電源線路燒損，備用電源（蓄電池設備）可確保火警受信總機在主電源中斷時維持正常運作。',
+        lawNote: null,
+        tags: ['警報設備', '受信總機', '備用電源']
+      },
+      {
+        id: 'fire-113-water-22',
+        exam: '消防設備士',
+        year: '113年',
+        subject: '水與化學系統',
+        question: '自動撒水設備中，密閉式撒水頭玻璃球內填充液體並留有微小氣泡，其主要作用為何？',
+        options: {
+          A: '防止管內水錘現象',
+          B: '提供液體受熱膨脹緩衝空間，避免未達標稱溫度即破裂',
+          C: '加速水流霧化噴灑角度',
+          D: '指示撒水頭是否已過期'
+        },
+        answer: 'B',
+        explanation: '玻璃球內預留微小氣泡可吸收常溫波動時的液體膨脹；當環境溫度升至額定動作溫度，氣泡完全被壓縮吸收後，液體膨脹力才會撐破玻璃球放水。',
+        lawNote: null,
+        tags: ['水系統', '密閉式撒水頭', '動作原理']
+      },
+      {
+        id: 'fire-112-law-19',
+        exam: '消防設備士',
+        year: '112年',
+        subject: '消防法規概要',
+        question: '一定規模以上供公眾使用建築物之管理權人，應遴用防火管理人並責其製定消防防護計畫，報請何機關核備？',
+        options: {
+          A: '當地警察分局',
+          B: '直轄市、縣（市）主管機關（消防局）',
+          C: '內政部營建署',
+          D: '經濟部標準檢驗局'
+        },
+        answer: 'B',
+        explanation: '依消防法第13條規定，消防防護計畫應由管理權人報請建築物所在地直轄市、縣（市）主管機關（消防局）備查，並依該計畫執行防火管理上必要之業務。',
+        lawNote: '112年修法強化防火管理人訓練與計畫落實責任，違反規定可逕行裁罰。',
+        tags: ['防火管理', '消防防護計畫']
+      },
+      {
+        id: 'fire-114-alarm-06',
+        exam: '消防設備士',
+        year: '114年',
+        subject: '警報與避難系統',
+        question: '裝置於廚房、鍋爐房等平時有煙霧或蒸氣滯留場所之火警探測器，最適宜選用下列何者？',
+        options: {
+          A: '離子式局限型探測器',
+          B: '光電式局限型探測器',
+          C: '定溫式探測器',
+          D: '光電式分離型探測器'
+        },
+        answer: 'C',
+        explanation: '廚房與鍋爐房常有油煙與水蒸氣，若裝設偵煙式探測器極易誤報，故設置標準規定應選用定溫式探測器。',
+        lawNote: null,
+        tags: ['探測器選用', '設置標準', '高頻必考']
+      },
+      {
+        id: 'safety-01',
+        exam: '職安管理乙級',
+        year: '精選題庫',
+        subject: '職業安全衛生法規',
+        question: '依職業安全衛生法規定，雇主對在職勞工應施行定期健康檢查，年滿65歲以上者，應多久檢查一次？',
+        options: {
+          A: '每年檢查一次',
+          B: '每二年檢查一次',
+          C: '每三年檢查一次',
+          D: '每五年檢查一次'
+        },
+        answer: 'A',
+        explanation: '依勞工健康保護規則規定：年滿65歲以上者每年檢查一次；40歲以上未滿65歲者每3年一次；未滿40歲者每5年一次。',
+        lawNote: null,
+        tags: ['職安法', '健康檢查週期']
+      },
+      {
+        id: 'safety-02',
+        exam: '職安管理乙級',
+        year: '精選題庫',
+        subject: '安全衛生管理',
+        question: '事業單位勞工人數在多少人以上時，雇主應訂定職業安全衛生管理規章，要求各級主管及管理、指揮、監督有關人員執行？',
+        options: {
+          A: '30人以上',
+          B: '50人以上',
+          C: '100人以上',
+          D: '300人以上'
+        },
+        answer: 'C',
+        explanation: '依職業安全衛生管理辦法規定，勞工人數在100人以上之事業單位應訂定職業安全衛生管理規章；30人以上未滿100人者得訂定安全衛生管理計畫替代。',
+        lawNote: null,
+        tags: ['管理規章', '人數門檻']
+      }
+    ];
+
+    const STORAGE_KEY = 'help_you_score_v1';
+
+    let state = {
+      examTarget: '消防設備士',
+      dailyGoal: 5,
+      todayCount: 0,
+      totalScore: 0,
+      streak: 1,
+      consecutiveCorrect: 0,
+      soundEnabled: true,
+      commuteBoost: true,
+      wrongIds: ['fire-114-law-01'],
+      subjectStats: {
+        '消防法規概要': { right: 1, total: 2 },
+        '火災學概要': { right: 1, total: 1 },
+        '警報與避難系統': { right: 1, total: 1 },
+        '水與化學系統': { right: 0, total: 1 }
+      },
+      currentQuestion: null,
+      answered: false,
+      drillMode: false,
+      vaultFilter: 'all'
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = { ...state, ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          examTarget: state.examTarget,
+          dailyGoal: state.dailyGoal,
+          todayCount: state.todayCount,
+          totalScore: state.totalScore,
+          streak: state.streak,
+          consecutiveCorrect: state.consecutiveCorrect,
+          soundEnabled: state.soundEnabled,
+          commuteBoost: state.commuteBoost,
+          wrongIds: state.wrongIds,
+          subjectStats: state.subjectStats
+        }));
+      } catch (e) {}
+    }
+
+    // Web Audio 輕量化悅耳音效
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = type === 'correct' ? [523.25, 659.25, 783.99, 1046.5] : [320, 260];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type === 'correct' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.065 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.24);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    // 彩紙粒子特效
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const shell = document.getElementById('app-shell');
+      canvas.width = shell.clientWidth;
+      canvas.height = shell.clientHeight;
+      const ctx = canvas.getContext('2d');
+      const colors = ['#1F6E65', '#49A095', '#D97724', '#F2B84B', '#7FB3A8'];
+      const particles = Array.from({ length: 34 }, () => ({
+        x: canvas.width * (0.25 + Math.random() * 0.5),
+        y: canvas.height * 0.48,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -Math.random() * 8 - 3,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12,
+        alpha: 1
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rot += p.vrot;
+          p.alpha -= 0.018;
+          if (p.alpha > 0) {
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+        frame++;
+        if (frame < 55) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    function spawnFloatScore(el, text) {
+      const rect = el.getBoundingClientRect();
+      const div = document.createElement('div');
+      div.className = 'score-float';
+      div.textContent = text;
+      div.style.left = rect.left + rect.width * 0.45 + 'px';
+      div.style.top = rect.top + 'px';
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 920);
+    }
+
+    function getFilteredQuestions() {
+      let pool = QUESTION_BANK.filter(q => q.exam === state.examTarget);
+      if (state.drillMode && state.wrongIds.length > 0) {
+        const drillPool = pool.filter(q => state.wrongIds.includes(q.id));
+        if (drillPool.length > 0) return drillPool;
+      }
+      return pool.length > 0 ? pool : QUESTION_BANK;
+    }
+
+    function renderQuestion(q) {
+      state.currentQuestion = q;
+      state.answered = false;
+      closeFeedbackSheet();
+
+      document.getElementById('q-year-subject').textContent = `${q.year} · ${q.subject}`;
+      document.getElementById('q-text').textContent = q.question;
+      document.getElementById('q-tag-list').textContent = q.tags.map(t => `#${t}`).join('  ');
+      document.getElementById('q-index-label').textContent = state.wrongIds.includes(q.id) ? '🧰 急救題' : '⚡ 突襲題';
+
+      const modeTag = document.getElementById('q-mode-tag');
+      if (state.drillMode) modeTag.classList.remove('hidden');
+      else modeTag.classList.add('hidden');
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      ['A', 'B', 'C', 'D'].forEach(key => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.dataset.key = key;
+        btn.onclick = () => handleAnswer(key, btn);
+        btn.innerHTML = `
+          <span class="opt-badge w-7 h-7 rounded-xl bg-[#F3F1EC] text-[#5C726D] font-extrabold text-xs flex items-center justify-center shrink-0">
+            ${key}
+          </span>
+          <span class="flex-1 font-medium text-[#1E2927] leading-snug">${q.options[key]}</span>
+          <span class="opt-stamp hidden text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0"></span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedKey, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+      const q = state.currentQuestion;
+      const isCorrect = selectedKey === q.answer;
+
+      // 更新統計
+      state.todayCount += 1;
+      if (!state.subjectStats[q.subject]) {
+        state.subjectStats[q.subject] = { right: 0, total: 0 };
+      }
+      state.subjectStats[q.subject].total += 1;
+
+      const allBtns = Array.from(document.querySelectorAll('#options-container .opt-btn'));
+
+      if (isCorrect) {
+        state.totalScore += 1;
+        state.consecutiveCorrect += 1;
+        state.subjectStats[q.subject].right += 1;
+        state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+
+        clickedBtn.classList.add('opt-correct');
+        const stamp = clickedBtn.querySelector('.opt-stamp');
+        stamp.textContent = '正解 ✓';
+        stamp.className = 'opt-stamp stamp-badge text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#1F6E65] text-white shrink-0';
+
+        allBtns.forEach(b => {
+          b.disabled = true;
+          if (b.dataset.key !== selectedKey) b.classList.add('opt-dimmed');
+        });
+
+        playTone('correct');
+        launchConfetti();
+        spawnFloatScore(clickedBtn, state.consecutiveCorrect >= 3 ? `🔥 連對 +1 分！` : `+1 分到手！`);
+      } else {
+        state.consecutiveCorrect = 0;
+        if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+
+        clickedBtn.classList.add('opt-wrong');
+        const wrongStamp = clickedBtn.querySelector('.opt-stamp');
+        wrongStamp.textContent = '誤選';
+        wrongStamp.className = 'opt-stamp text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D96B43] text-white shrink-0';
+
+        playTone('wrong');
+
+        allBtns.forEach(b => {
+          b.disabled = true;
+          if (b.dataset.key !== selectedKey && b.dataset.key !== q.answer) {
+            b.classList.add('opt-dimmed');
+          }
+        });
+
+        // 延遲 220ms 聚光揭示正確選項
+        setTimeout(() => {
+          const rightBtn = allBtns.find(b => b.dataset.key === q.answer);
+          if (rightBtn) {
+            rightBtn.classList.add('opt-correct');
+            const rStamp = rightBtn.querySelector('.opt-stamp');
+            rStamp.textContent = '正解 ✓';
+            rStamp.className = 'opt-stamp stamp-badge text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#1F6E65] text-white shrink-0';
+          }
+        }, 220);
+      }
+
+      saveState();
+      updateHeaderUI();
+      renderVault();
+
+      setTimeout(() => {
+        showFeedbackSheet(isCorrect, q);
+      }, isCorrect ? 380 : 520);
+    }
+
+    function showFeedbackSheet(isCorrect, q) {
+      const badge = document.getElementById('fb-badge');
+      const streakMsg = document.getElementById('fb-streak-msg');
+      const answerChip = document.getElementById('fb-answer-chip');
+      const expEl = document.getElementById('fb-explanation');
+      const lawBox = document.getElementById('fb-law-box');
+      const lawText = document.getElementById('fb-law-text');
+      const actionsEl = document.getElementById('fb-actions');
+
+      if (isCorrect) {
+        badge.textContent = '+1 分到手！';
+        badge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#E8F3F1] text-[#1F6E65]';
+        streakMsg.textContent = state.consecutiveCorrect >= 2 ? `🔥 連對 ${state.consecutiveCorrect} 題，手感超順` : '掌握度上升';
+      } else {
+        badge.textContent = '掉分預警 · 已收入急救箱';
+        badge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#FDF2EE] text-[#D96B43]';
+        streakMsg.textContent = '明天優先回流抽考';
+      }
+
+      answerChip.textContent = `正解：(${q.answer})`;
+      expEl.textContent = q.explanation;
+
+      if (q.lawNote) {
+        lawBox.classList.remove('hidden');
+        lawText.textContent = q.lawNote;
+      } else {
+        lawBox.classList.add('hidden');
+      }
+
+      if (isCorrect) {
+        actionsEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="nextQuestion()" class="py-2.5 rounded-xl bg-[#F3F1EC] text-[#5C726D] text-xs font-bold active:scale-95 transition">
+              有點猜對 · 2天後再考
+            </button>
+            <button onclick="nextQuestion()" class="py-2.5 rounded-xl bg-[#1F6E65] text-white text-xs font-bold shadow-sm active:scale-95 transition">
+              秒懂 · 7天後再考 →
+            </button>
+          </div>
+        `;
+      } else {
+        actionsEl.innerHTML = `
+          <button onclick="nextQuestion()" class="w-full py-3 rounded-xl bg-[#1F6E65] text-white text-xs font-bold shadow-sm active:scale-95 transition">
+            記住了，繼續下一題 →
+          </button>
+        `;
+      }
+
+      document.getElementById('feedback-backdrop').classList.add('open');
+      document.getElementById('feedback-sheet').classList.add('open');
+    }
+
+    function closeFeedbackSheet() {
+      document.getElementById('feedback-backdrop').classList.remove('open');
+      document.getElementById('feedback-sheet').classList.remove('open');
+    }
+
+    function nextQuestion() {
+      const pool = getFilteredQuestions();
+      const candidates = pool.filter(q => !state.currentQuestion || q.id !== state.currentQuestion.id);
+      const list = candidates.length > 0 ? candidates : pool;
+      const picked = list[Math.floor(Math.random() * list.length)];
+      renderQuestion(picked);
+    }
+
+    function updateHeaderUI() {
+      document.getElementById('exam-badge').textContent = state.examTarget;
+      document.getElementById('daily-progress-text').textContent = `${state.todayCount} / ${state.dailyGoal} 題`;
+      const pct = Math.min(100, Math.round((state.todayCount / state.dailyGoal) * 100));
+      document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+      document.getElementById('streak-count').textContent = `🔥 ${state.streak}天`;
+      document.getElementById('total-score').textContent = `${state.totalScore} 分`;
+      document.getElementById('sound-toggle-btn').textContent = state.soundEnabled ? '🔊' : '🔇';
+
+      const vaultBadge = document.getElementById('vault-badge-count');
+      if (state.wrongIds.length > 0) {
+        vaultBadge.textContent = state.wrongIds.length;
+        vaultBadge.classList.remove('hidden');
+      } else {
+        vaultBadge.classList.add('hidden');
+      }
+    }
+
+    function renderVault() {
+      // 各科答對率
+      const statsEl = document.getElementById('subject-stats-list');
+      statsEl.innerHTML = '';
+      Object.entries(state.subjectStats).forEach(([sub, stat]) => {
+        const rate = stat.total > 0 ? Math.round((stat.right / stat.total) * 100) : 0;
+        const barColor = rate < 60 ? 'bg-[#D97724]' : 'bg-[#1F6E65]';
+        statsEl.innerHTML += `
+          <div>
+            <div class="flex justify-between text-[11px] font-semibold mb-0.5">
+              <span class="text-[#1E2927]">${sub}</span>
+              <span class="text-[#647471]">${rate}% (${stat.right}/${stat.total})</span>
+            </div>
+            <div class="w-full h-1.5 bg-[#F2EFE9] rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full" style="width: ${rate}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      // 錯題卡片
+      const listEl = document.getElementById('vault-list');
+      let wrongQuestions = QUESTION_BANK.filter(q => state.wrongIds.includes(q.id));
+      if (state.vaultFilter === 'law') {
+        wrongQuestions = wrongQuestions.filter(q => Boolean(q.lawNote));
+      }
+
+      if (wrongQuestions.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white border border-[#E6E2D8] rounded-2xl p-6 text-center">
+            <div class="text-2xl mb-1">🎉</div>
+            <div class="text-xs font-bold text-[#1E2927]">急救箱目前清空！</div>
+            <div class="text-[11px] text-[#647471] mt-1">繼續保持突襲節奏，穩穩把分數拿下</div>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = wrongQuestions.map(q => `
+        <div class="bg-white border border-[#E6E2D8] rounded-2xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#F3F1EC] text-[#5C726D]">${q.year} · ${q.subject}</span>
+            ${q.lawNote ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FDF3E7] text-[#D97724]">⚠️ 修法重點</span>' : ''}
+          </div>
+          <p class="text-xs font-semibold text-[#1E2927] leading-snug">${q.question}</p>
+          <div class="text-[11px] text-[#1F6E65] font-bold">正解：(${q.answer}) ${q.options[q.answer]}</div>
+        </div>
+      `).join('');
+    }
+
+    function setVaultFilter(filter) {
+      state.vaultFilter = filter;
+      document.querySelectorAll('.vault-filter-btn').forEach(btn => {
+        btn.className = 'vault-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-white border border-[#E6E2D8] text-[#5C726D]';
+      });
+      const activeBtn = document.getElementById(`filter-${filter}`);
+      activeBtn.className = 'vault-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-[#1F6E65] text-white';
+      renderVault();
+    }
+
+    function startVaultDrill() {
+      if (state.wrongIds.length === 0) {
+        alert('目前沒有錯題，直接回戰場刷題吧！');
+        switchTab('arena');
+        return;
+      }
+      state.drillMode = true;
+      switchTab('arena');
+      nextQuestion();
+    }
+
+    function switchTab(tabName) {
+      closeFeedbackSheet();
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${tabName}`).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.remove('text-[#1F6E65]', 'font-bold');
+        b.classList.add('text-[#647471]', 'font-medium');
+      });
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      activeNav.classList.remove('text-[#647471]', 'font-medium');
+      activeNav.classList.add('text-[#1F6E65]', 'font-bold');
+
+      if (tabName === 'vault') renderVault();
+    }
+
+    // 模擬突襲推播
+    let pendingRaidQuestion = null;
+    function triggerRaidNotification() {
+      const pool = getFilteredQuestions();
+      pendingRaidQuestion = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('raid-banner-text').textContent =
+        `${pendingRaidQuestion.subject}突襲：${pendingRaidQuestion.question}`;
+      const banner = document.getElementById('raid-banner');
+      banner.classList.add('show');
+      playTone('correct');
+    }
+
+    function acceptRaidNotification() {
+      const banner = document.getElementById('raid-banner');
+      banner.classList.remove('show');
+      state.drillMode = false;
+      switchTab('arena');
+      if (pendingRaidQuestion) renderQuestion(pendingRaidQuestion);
+    }
+
+    function selectExamTarget(target) {
+      state.examTarget = target;
+      state.drillMode = false;
+      saveState();
+      updateHeaderUI();
+
+      document.getElementById('target-fire-tech').className = target === '消防設備士'
+        ? 'exam-target-btn p-2.5 rounded-xl border-2 border-[#1F6E65] bg-[#E8F3F1] text-left'
+        : 'exam-target-btn p-2.5 rounded-xl border border-[#E6E2D8] bg-white text-left';
+      document.getElementById('target-safety').className = target === '職安管理乙級'
+        ? 'exam-target-btn p-2.5 rounded-xl border-2 border-[#1F6E65] bg-[#E8F3F1] text-left'
+        : 'exam-target-btn p-2.5 rounded-xl border border-[#E6E2D8] bg-white text-left';
+
+      nextQuestion();
+    }
+
+    function updateDailyGoal(val) {
+      state.dailyGoal = parseInt(val, 10);
+      document.getElementById('daily-goal-label').textContent = `每天 ${state.dailyGoal} 題`;
+      saveState();
+      updateHeaderUI();
+    }
+
+    function saveSettings() {
+      state.commuteBoost = document.getElementById('commute-boost-toggle').checked;
+      saveState();
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      updateHeaderUI();
+    }
+
+    function openInstallModal() {
+      document.getElementById('install-modal').classList.remove('hidden');
+    }
+
+    function closeInstallModal(e) {
+      if (!e || e.target.id === 'install-modal') {
+        document.getElementById('install-modal').classList.add('hidden');
+      }
+    }
+
+    function resetAllProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    // 初始化
+    loadState();
+    updateHeaderUI();
+    document.getElementById('daily-goal-slider').value = state.dailyGoal;
+    document.getElementById('daily-goal-label').textContent = `每天 ${state.dailyGoal} 題`;
+    renderVault();
+    nextQuestion();
+  </script>
+</body>
+</html>
