@@ -317,16 +317,16 @@
 
     <header class="arcade-header">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span id="rank-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="rank-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black shrink-0">
             Lv.1 見習生
           </span>
-          <span id="exam-tag" class="text-[11px] font-bold text-sky-300 bg-sky-500/15 px-2 py-0.5 rounded-md">
+          <span id="exam-tag" class="text-[11px] font-bold text-sky-300 bg-sky-500/15 px-2 py-0.5 rounded-md truncate">
             消防設備士
           </span>
         </div>
 
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button id="sound-btn" onclick="toggleSound()" class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-xs flex items-center justify-center">
             🔊
           </button>
@@ -424,6 +424,13 @@
               <button onclick="switchExam('職安管理乙級')" id="btn-exam-safety" class="p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 text-left">
                 <div class="text-xs font-black text-slate-200">職安管理乙級</div>
                 <div id="count-exam-safety" class="text-[10px] text-slate-400 mt-0.5">技術士精選關卡</div>
+              </button>
+              <button onclick="switchExam('全部題庫')" id="btn-exam-all" class="col-span-2 p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 flex items-center justify-between text-left">
+                <div>
+                  <div class="text-xs font-black text-sky-300">🌐 全部題庫（跨科全收）</div>
+                  <div id="count-exam-all" class="text-[10px] text-slate-400 mt-0.5">抓取所有考科與關卡混合出題</div>
+                </div>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300">全庫模式</span>
               </button>
             </div>
           </div>
@@ -588,13 +595,3 @@
         explanation: '玻璃球內預留氣泡可吸收常溫受熱膨脹，達標稱動作溫度後膨脹力撐破玻璃球才放水。',
         lawNote: null,
         tags: ['撒水頭', '玻璃球原理']
-      },
-      {
-        id: 'fire-112-law-19',
-        exam: '消防設備士',
-        year: '112年',
-        subject: '消防法規概要',
-        isBoss: true,
-        question: '一定規模以上供公眾使用建築物之管理權人，應遴用防火管理人並製定消防防護計畫，報請何機關備查？',
-        options: {
-          A: '當地
